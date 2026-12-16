@@ -1,65 +1,65 @@
 {
-  "updated": "2026-12-16 10:39",
-  "fx": 1351.89,
+  "updated": "2026-12-16 15:30",
+  "fx": 1349.39,
   "principal": 1034698,
   "cash": 75789,
-  "total_eval": 844499,
-  "total_ret": -0.1838,
+  "total_eval": 850584,
+  "total_ret": -0.1779,
   "holdings": [
     {
       "name": "다우",
       "code": "DOW",
       "qty": 2,
-      "price": 25.09,
+      "price": 25.17,
       "currency": "USD",
       "ref": "이성걸",
-      "eval": 67837.6,
-      "ret": -0.0442,
-      "pnl": -3136.4
+      "eval": 67928.2,
+      "ret": -0.0429,
+      "pnl": -3045.8
     },
     {
       "name": "캐리어",
       "code": "CARR",
       "qty": 1,
-      "price": 49.28,
+      "price": 49.99,
       "currency": "USD",
       "ref": "이성걸",
-      "eval": 66620.9,
-      "ret": -0.364,
-      "pnl": -38127.1
+      "eval": 67456.0,
+      "ret": -0.356,
+      "pnl": -37292.0
     },
     {
       "name": "듀오링고",
       "code": "DUOL",
       "qty": 1,
-      "price": 161.3,
+      "price": 160.73,
       "currency": "USD",
       "ref": "김기탁",
-      "eval": 218059.1,
-      "ret": -0.0251,
-      "pnl": -5618.9
+      "eval": 216887.3,
+      "ret": -0.0304,
+      "pnl": -6790.7
     },
     {
       "name": "아이온큐",
       "code": "IONQ",
       "qty": 6,
-      "price": 29.76,
+      "price": 29.93,
       "currency": "USD",
       "ref": "김택현",
-      "eval": 241392.6,
-      "ret": 0.0341,
-      "pnl": 7956.6
+      "eval": 242323.3,
+      "ret": 0.0381,
+      "pnl": 8887.3
     },
     {
       "name": "한화",
       "code": "000880.KS",
       "qty": 2,
-      "price": 87400,
+      "price": 90100,
       "currency": "KRW",
       "ref": "나영용",
-      "eval": 174800,
-      "ret": -0.0374,
-      "pnl": -6800
+      "eval": 180200,
+      "ret": -0.0077,
+      "pnl": -1400
     }
   ],
   "closed": {
@@ -219,9 +219,8 @@
     },
     {
       "date": "2026-12-16",
-      "total": 844499,
-      "ret": -0.1838,
-      "live": true
+      "total": 850584,
+      "ret": -0.1779
     }
   ]
 }
