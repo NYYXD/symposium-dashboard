@@ -1,20 +1,77 @@
 {
-  "updated": "2026-12-16 08:00",
-  "fx": 1340.03,
+  "updated": "2026-12-16 09:18",
+  "fx": 1348.08,
   "principal": 1034698,
-  "cash": 75788,
-  "total_eval": 839547,
-  "total_ret": -0.1886,
+  "cash": 75789,
+  "total_eval": 842429,
+  "total_ret": -0.1858,
   "holdings": [
-    {"name": "다우", "code": "DOW", "qty": 2, "price": 25.19, "currency": "USD", "eval": 67511, "ret": -0.0488, "pnl": -3463},
-    {"name": "캐리어", "code": "CARR", "qty": 1, "price": 49.34, "currency": "USD", "eval": 66117, "ret": -0.3688, "pnl": -38631},
-    {"name": "듀오링고", "code": "DUOL", "qty": 1, "price": 160.5638, "currency": "USD", "eval": 215160, "ret": -0.0381, "pnl": -8518},
-    {"name": "아이온큐", "code": "IONQ", "qty": 6, "price": 29.5231, "currency": "USD", "eval": 237371, "ret": 0.0169, "pnl": 3935},
-    {"name": "한화", "code": "000880.KS", "qty": 2, "price": 88800, "currency": "KRW", "eval": 177600, "ret": -0.022, "pnl": -4000}
+    {
+      "name": "다우",
+      "code": "DOW",
+      "qty": 2,
+      "price": 25.09,
+      "currency": "USD",
+      "eval": 67646.8,
+      "ret": -0.0469,
+      "pnl": -3327.2
+    },
+    {
+      "name": "캐리어",
+      "code": "CARR",
+      "qty": 1,
+      "price": 49.28,
+      "currency": "USD",
+      "eval": 66433.5,
+      "ret": -0.3658,
+      "pnl": -38314.5
+    },
+    {
+      "name": "듀오링고",
+      "code": "DUOL",
+      "qty": 1,
+      "price": 161.3,
+      "currency": "USD",
+      "eval": 217445.8,
+      "ret": -0.0279,
+      "pnl": -6232.2
+    },
+    {
+      "name": "아이온큐",
+      "code": "IONQ",
+      "qty": 6,
+      "price": 29.76,
+      "currency": "USD",
+      "eval": 240713.7,
+      "ret": 0.0312,
+      "pnl": 7277.7
+    },
+    {
+      "name": "한화",
+      "code": "000880.KS",
+      "qty": 2,
+      "price": 87200,
+      "currency": "KRW",
+      "eval": 174400,
+      "ret": -0.0396,
+      "pnl": -7200
+    }
   ],
   "history": [
-    {"date": "2026-12-15 08:00", "total": 834361, "ret": -0.1936},
-    {"date": "2026-12-15 15:30", "total": 839180, "ret": -0.189},
-    {"date": "2026-12-16 08:00", "total": 839547, "ret": -0.1886}
+    {
+      "date": "2026-12-15 08:00",
+      "total": 834361,
+      "ret": -0.1936
+    },
+    {
+      "date": "2026-12-15 15:30",
+      "total": 839180,
+      "ret": -0.189
+    },
+    {
+      "date": "2026-12-16 09:18",
+      "total": 842429,
+      "ret": -0.1858
+    }
   ]
 }
