@@ -148,7 +148,8 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
       <div class="wrow"><div class="wbar"><div class="wfill" style="width:${(h.eval/d.total_eval*100).toFixed(1)}%"></div></div><span class="wl">비중 ${pct(h.eval/d.total_eval)}</span></div>
     </div>`).join('') +
     `<div class="hcard"><div class="top"><div class="nm">예수금</div></div>
-      <div class="stats"><div class="stat"><div class="l">잔액</div><div class="v">₩${fmt(d.cash)}</div></div></div></div>`;
+      <div class="stats"><div class="stat"><div class="l">잔액</div><div class="v">₩${fmt(d.cash)}</div></div></div>
+      <div class="wrow"><div class="wbar"><div class="wfill" style="width:${(d.cash/d.total_eval*100).toFixed(1)}%"></div></div><span class="wl">비중 ${pct(d.cash/d.total_eval)}</span></div></div>`;
   document.getElementById('tbl').insertAdjacentElement('afterend', cm);
 
   const closed = d.closed || {trades:[], total_pnl:0, total_ret:0};
