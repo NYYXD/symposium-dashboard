@@ -21,6 +21,10 @@
   td:first-child { text-align:left; font-weight:600; }
   .chart { margin-top:28px; background:#161b22; border:1px solid #21262d; border-radius:12px; padding:18px; }
   .chart h2 { font-size:15px; margin-bottom:12px; color:#c9d1d9; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .tab-btn { background:#21262d; color:#8b949e; border:1px solid #30363d; border-radius:20px; padding:7px 14px; font-size:13px; cursor:pointer; }
+  .tab-btn.active { background:#1f6feb33; color:#58a6ff; border-color:#1f6feb; }
+  .medal { margin-right:6px; }
   footer { color:#484f58; font-size:11px; margin-top:24px; text-align:center; }
   @media(max-width:640px){ body{padding:14px} .card .value{font-size:20px} td,th{padding:8px 8px; font-size:12px} }
 </style>
@@ -90,6 +94,49 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
       <table><thead><tr><th>종목</th><th>매도일</th><th>매수가</th><th>매도가</th><th>손익</th><th>수익률</th><th>추천인</th></tr></thead><tbody>${rows}</tbody></table>`;
     document.body.appendChild(ct);
   }
+
+  // Top5 랭킹 (보유+매도 통합)
+  const all = [...d.holdings.map(h=>({...h, status:'보유'})),
+               ...closed.trades.map(t=>({...t, status:'매도'}))];
+  const medals = ['🥇','🥈','🥉','4.','5.'];
+  const rk = document.createElement('div');
+  rk.className = 'chart';
+  const rkDefs = [
+    ['ret-desc','수익률 Top5', x=>x.sort((a,b)=>b.ret-a.ret).slice(0,5), t=>pct(t.ret), t=>t.ret],
+    ['ret-asc','손실률 Top5', x=>x.sort((a,b)=>a.ret-b.ret).slice(0,5), t=>pct(t.ret), t=>t.ret],
+    ['pnl-desc','수익금액 Top5', x=>x.sort((a,b)=>b.pnl-a.pnl).slice(0,5), t=>'₩'+sign(t.pnl), t=>t.pnl],
+    ['pnl-asc','손실금액 Top5', x=>x.sort((a,b)=>a.pnl-b.pnl).slice(0,5), t=>'₩'+sign(t.pnl), t=>t.pnl],
+  ];
+  rk.innerHTML = '<h2>🏆 전체 랭킹 (보유 + 매도완료 통합)</h2><div class="tabs">' +
+    rkDefs.map((r,i)=>`<button class="tab-btn${i===0?' active':''}" data-t="${i}">${r[1]}</button>`).join('') +
+    '</div><div id="rk-panel"></div>';
+  document.body.appendChild(rk);
+  function renderRk(i){
+    const def = rkDefs[i];
+    const rows = def[2]([...all]).map((t,j)=>`<tr>
+      <td><span class="medal">${medals[j]}</span>${t.name}<span style="color:#8b949e;font-weight:400;font-size:12px"> · ${t.status}${t.date?' · '+t.date:''}</span></td>
+      <td class="${cls(def[4](t))}">${def[3](t)}</td><td>${t.ref||'-'}</td></tr>`).join('');
+    document.getElementById('rk-panel').innerHTML =
+      `<table><thead><tr><th>${def[1]}</th><th>${def[1].includes('금액')?'손익':'수익률'}</th><th>추천인</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  renderRk(0);
+  rk.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>{
+    rk.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); renderRk(+b.dataset.t);
+  }));
+
+  // 추천인 랭킹
+  const refs = {};
+  all.forEach(t=>{ const r = t.ref && t.ref !== '-' ? t.ref : null; if(!r) return;
+    (refs[r] = refs[r] || {n:0, names:[], pnl:0}); refs[r].n++; refs[r].names.push(t.name); refs[r].pnl += t.pnl; });
+  const refRows = Object.entries(refs).sort((a,b)=>b[1].n-a[1].n).map(([r,v],i)=>`<tr>
+    <td><span class="medal">${medals[i]||((i+1)+'.')}</span></td><td>${r}</td><td>${v.n}</td>
+    <td style="text-align:left">${v.names.join(', ')}</td><td class="${cls(v.pnl)}">₩${sign(v.pnl)}</td></tr>`).join('');
+  const rb = document.createElement('div');
+  rb.className = 'chart';
+  rb.innerHTML = `<h2>🗣️ 추천인 랭킹 — 투표로 뽑힌 종목 수 (설득력 랭킹)</h2>
+    <table><thead><tr><th>순위</th><th>이름</th><th>종목수</th><th>종목명</th><th>누적손익</th></tr></thead><tbody>${refRows}</tbody></table>`;
+  document.body.appendChild(rb);
 
   // sparkline
   const hist = d.history;
