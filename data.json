@@ -1,65 +1,65 @@
 {
-  "updated": "2026-12-16 15:30",
-  "fx": 1349.39,
+  "updated": "2026-12-17 08:00",
+  "fx": 1354.62,
   "principal": 1034698,
   "cash": 75789,
-  "total_eval": 850584,
-  "total_ret": -0.1779,
+  "total_eval": 852575,
+  "total_ret": -0.176,
   "holdings": [
     {
       "name": "다우",
       "code": "DOW",
       "qty": 2,
-      "price": 25.17,
+      "price": 25.044,
       "currency": "USD",
       "ref": "이성걸",
-      "eval": 67928.2,
-      "ret": -0.0429,
-      "pnl": -3045.8
+      "eval": 67850.1,
+      "ret": -0.044,
+      "pnl": -3123.9
     },
     {
       "name": "캐리어",
       "code": "CARR",
       "qty": 1,
-      "price": 49.99,
+      "price": 49.6565,
       "currency": "USD",
       "ref": "이성걸",
-      "eval": 67456.0,
-      "ret": -0.356,
-      "pnl": -37292.0
+      "eval": 67265.6,
+      "ret": -0.3578,
+      "pnl": -37482.4
     },
     {
       "name": "듀오링고",
       "code": "DUOL",
       "qty": 1,
-      "price": 160.73,
+      "price": 161.74,
       "currency": "USD",
       "ref": "김기탁",
-      "eval": 216887.3,
-      "ret": -0.0304,
-      "pnl": -6790.7
+      "eval": 219095.8,
+      "ret": -0.0205,
+      "pnl": -4582.2
     },
     {
       "name": "아이온큐",
       "code": "IONQ",
       "qty": 6,
-      "price": 29.93,
+      "price": 29.87,
       "currency": "USD",
       "ref": "김택현",
-      "eval": 242323.3,
-      "ret": 0.0381,
-      "pnl": 8887.3
+      "eval": 242774.6,
+      "ret": 0.04,
+      "pnl": 9338.6
     },
     {
       "name": "한화",
       "code": "000880.KS",
       "qty": 2,
-      "price": 90100,
+      "price": 89900,
       "currency": "KRW",
       "ref": "나영용",
-      "eval": 180200,
-      "ret": -0.0077,
-      "pnl": -1400
+      "eval": 179800,
+      "ret": -0.0099,
+      "pnl": -1800
     }
   ],
   "closed": {
@@ -221,6 +221,12 @@
       "date": "2026-12-16",
       "total": 850584,
       "ret": -0.1779
+    },
+    {
+      "date": "2026-12-17",
+      "total": 852575,
+      "ret": -0.176,
+      "live": true
     }
   ]
 }
