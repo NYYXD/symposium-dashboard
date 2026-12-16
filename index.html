@@ -21,6 +21,10 @@
   td:first-child { text-align:left; font-weight:600; }
   .chart { margin-top:28px; background:#161b22; border:1px solid #21262d; border-radius:12px; padding:18px; }
   .chart h2 { font-size:15px; margin-bottom:12px; color:#c9d1d9; }
+  .nav { display:flex; gap:8px; position:sticky; top:0; background:#0e1117; padding:10px 0; z-index:5; border-bottom:1px solid #21262d; margin-bottom:20px; }
+  .nav .tab-btn { padding:9px 16px; flex:1; }
+  .tab-sec { display:none; }
+  .tab-sec.active { display:block; }
   .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
   .tab-btn { background:#21262d; color:#8b949e; border:1px solid #30363d; border-radius:20px; padding:7px 14px; font-size:13px; cursor:pointer; }
   .tab-btn.active { background:#1f6feb33; color:#58a6ff; border-color:#1f6feb; }
@@ -48,6 +52,14 @@
 <h1>🧭 Symposium Portfolio</h1>
 <div class="sub" id="updated">불러오는 중…</div>
 
+<div class="nav">
+  <button class="tab-btn active" data-sec="tab-portfolio">📊 포트폴리오</button>
+  <button class="tab-btn" data-sec="tab-closed">💰 매도완료</button>
+  <button class="tab-btn" data-sec="tab-rank">🏆 랭킹</button>
+</div>
+
+<div id="tab-portfolio" class="tab-sec active">
+
 <div class="cards">
   <div class="card"><div class="label">총평가금액 (보유+예수금)</div><div class="value" id="total">-</div></div>
   <div class="card"><div class="label">총원금</div><div class="value" id="principal">-</div></div>
@@ -68,6 +80,11 @@
   <svg id="spark" width="100%" height="220"></svg>
   <div id="spark-labels" style="display:flex;justify-content:space-between;color:#8b949e;font-size:11px;margin-top:4px"></div>
 </div>
+
+</div>
+
+<div id="tab-closed" class="tab-sec"></div>
+<div id="tab-rank" class="tab-sec"></div>
 
 <footer>데이터 출처: KIS API · 매일 08:00 / 15:30 자동 갱신 (Asia/Seoul)</footer>
 
@@ -133,7 +150,7 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
       <td class="${cls(t.pnl)}">₩${sign(t.pnl)}</td><td class="${cls(t.ret)}">${pct(t.ret)}</td><td>${t.ref}</td></tr>`).join('');
     ct.innerHTML = `<h2>💰 매도완료내역 (총 ${closed.trades.length}건 · 실현손익 ₩${sign(closed.total_pnl)} · 수익률 ${pct(closed.total_ret)})</h2>
       <div class="tbl-wrap"><table><thead><tr><th>종목</th><th>매도일</th><th>매수가</th><th>매도가</th><th>손익</th><th>수익률</th><th>추천인</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-    document.body.appendChild(ct);
+    document.getElementById('tab-closed').appendChild(ct);
   }
 
   // Top5 랭킹 (보유+매도 통합)
@@ -151,7 +168,7 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
   rk.innerHTML = '<h2>🏆 전체 랭킹 (보유 + 매도완료 통합)</h2><div class="tabs">' +
     rkDefs.map((r,i)=>`<button class="tab-btn${i===0?' active':''}" data-t="${i}">${r[1]}</button>`).join('') +
     '</div><div id="rk-panel"></div>';
-  document.body.appendChild(rk);
+  document.getElementById('tab-rank').appendChild(rk);
   function renderRk(i){
     const def = rkDefs[i];
     const rows = def[2]([...all]).map((t,j)=>`<tr>
@@ -177,7 +194,15 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
   rb.className = 'chart';
   rb.innerHTML = `<h2>🗣️ 추천인 랭킹 — 투표로 뽑힌 종목 수 (설득력 랭킹)</h2>
     <div class="tbl-wrap"><table><thead><tr><th>순위</th><th>이름</th><th>종목수</th><th>종목명</th><th>누적손익</th></tr></thead><tbody>${refRows}</tbody></table></div>`;
-  document.body.appendChild(rb);
+  document.getElementById('tab-rank').appendChild(rb);
+
+  // 최상단 내비 탭 전환
+  document.querySelectorAll('.nav .tab-btn').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.nav .tab-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.tab-sec').forEach(s=>s.classList.remove('active'));
+    document.getElementById(b.dataset.sec).classList.add('active');
+  }));
 
   // 총평가금액 추이 차트 (세로축 금액 / 가로축 날짜 / 포인트 툴팁)
   const hist = d.history;
