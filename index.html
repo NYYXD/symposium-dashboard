@@ -33,6 +33,12 @@
   .tbl-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .tbl-wrap table { min-width:480px; }
   .tbl-wrap td, .tbl-wrap th { white-space:nowrap; }
+  .rk th:nth-child(2), .rk td:nth-child(2), .rk th:nth-child(3), .rk td:nth-child(3) { width:1%; white-space:nowrap; }
+  .wbar { background:#21262d; border-radius:4px; height:6px; overflow:hidden; }
+  .wfill { background:#58a6ff; border-radius:4px; height:6px; }
+  .wrow { display:flex; align-items:center; gap:8px; margin-top:9px; }
+  .wrow .wbar { flex:1; }
+  .wl { font-size:11px; color:#8b949e; white-space:nowrap; }
   .cards-m { display:none; }
   .hcard { background:#161b22; border:1px solid #21262d; border-radius:12px; padding:12px 14px; margin-bottom:10px; }
   .hcard .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; }
@@ -70,7 +76,7 @@
 </div>
 
 <table id="tbl">
-  <thead><tr><th>종목</th><th>보유수량</th><th>현재가</th><th>평가금액</th><th>손익</th><th>수익률</th><th>추천인</th></tr></thead>
+  <thead><tr><th>종목</th><th>보유수량</th><th>현재가</th><th>평가금액</th><th>손익</th><th>수익률</th><th>비중</th><th>추천인</th></tr></thead>
   <tbody></tbody>
   <tfoot id="cashrow"></tfoot>
 </table>
@@ -116,11 +122,15 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
     const px = h.currency==='USD' ? '$'+h.price.toLocaleString('en-US') : '₩'+fmt(h.price);
     tr.innerHTML = `<td>${h.name}<span style="color:#8b949e;font-weight:400;font-size:12px"> (${h.code})</span></td>
       <td>${h.qty}</td><td>${px}</td><td>₩${fmt(h.eval)}</td>
-      <td class="${cls(h.pnl)}">₩${sign(h.pnl)}</td><td class="${cls(h.ret)}">${pct(h.ret)}</td><td>${h.ref||'-'}</td>`;
+      <td class="${cls(h.pnl)}">₩${sign(h.pnl)}</td><td class="${cls(h.ret)}">${pct(h.ret)}</td>
+      <td><div class="wbar" style="width:64px"><div class="wfill" style="width:${(h.eval/d.total_eval*100).toFixed(1)}%"></div></div><span style="color:#8b949e;font-size:11px">${pct(h.eval/d.total_eval)}</span></td>
+      <td>${h.ref||'-'}</td>`;
     tb.appendChild(tr);
   });
   document.getElementById('cashrow').innerHTML =
-    `<tr><td>예수금</td><td></td><td></td><td>₩${fmt(d.cash)}</td><td></td><td></td><td></td></tr>`;
+    `<tr><td>예수금</td><td></td><td></td><td>₩${fmt(d.cash)}</td><td></td><td></td>
+     <td><div class="wbar" style="width:64px"><div class="wfill" style="width:${(d.cash/d.total_eval*100).toFixed(1)}%"></div></div><span style="color:#8b949e;font-size:11px">${pct(d.cash/d.total_eval)}</span></td>
+     <td></td></tr>`;
 
   // 모바일용 보유종목 카드 (640px 이하에서 표 대신 표시)
   const pxStr = h => h.currency==='USD' ? '$'+h.price.toLocaleString('en-US') : '₩'+fmt(h.price);
@@ -135,6 +145,7 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
         <div class="stat"><div class="l">손익</div><div class="v ${cls(h.pnl)}">₩${sign(h.pnl)}</div></div>
         <div class="stat"><div class="l">수익률</div><div class="v ${cls(h.ret)}">${pct(h.ret)}</div></div>
       </div>
+      <div class="wrow"><div class="wbar"><div class="wfill" style="width:${(h.eval/d.total_eval*100).toFixed(1)}%"></div></div><span class="wl">비중 ${pct(h.eval/d.total_eval)}</span></div>
     </div>`).join('') +
     `<div class="hcard"><div class="top"><div class="nm">예수금</div></div>
       <div class="stats"><div class="stat"><div class="l">잔액</div><div class="v">₩${fmt(d.cash)}</div></div></div></div>`;
@@ -144,7 +155,8 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
   if (closed.trades.length) {
     const ct = document.createElement('div');
     ct.className = 'chart';
-    const rows = closed.trades.map(t=>`<tr>
+    const ctrades = closed.trades.slice().sort((a,b)=> b.date.localeCompare(a.date));
+    const rows = ctrades.map(t=>`<tr>
       <td>${t.name}<span style="color:#8b949e;font-weight:400;font-size:12px"> (${t.code})</span></td>
       <td>${t.date}</td><td>${t.buy.toLocaleString('ko-KR')}</td><td>${t.sell.toLocaleString('ko-KR')}</td>
       <td class="${cls(t.pnl)}">₩${sign(t.pnl)}</td><td class="${cls(t.ret)}">${pct(t.ret)}</td><td>${t.ref}</td></tr>`).join('');
@@ -175,7 +187,7 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
       <td><span class="medal">${medals[j]}</span>${t.name}<span style="color:#8b949e;font-weight:400;font-size:12px"> · ${t.status}${t.date?' · '+t.date:''}</span></td>
       <td class="${cls(def[4](t))}">${def[3](t)}</td><td>${t.ref||'-'}</td></tr>`).join('');
     document.getElementById('rk-panel').innerHTML =
-      `<div class="tbl-wrap"><table><thead><tr><th>${def[1]}</th><th>${def[1].includes('금액')?'손익':'수익률'}</th><th>추천인</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      `<div class="tbl-wrap"><table class="rk"><thead><tr><th>${def[1]}</th><th>${def[1].includes('금액')?'손익':'수익률'}</th><th>추천인</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   renderRk(0);
   rk.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>{
