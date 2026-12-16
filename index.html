@@ -25,6 +25,7 @@
   .tab-btn { background:#21262d; color:#8b949e; border:1px solid #30363d; border-radius:20px; padding:7px 14px; font-size:13px; cursor:pointer; }
   .tab-btn.active { background:#1f6feb33; color:#58a6ff; border-color:#1f6feb; }
   .medal { margin-right:6px; }
+  #tip { position:fixed; display:none; background:#0e1117; border:1px solid #30363d; border-radius:8px; padding:7px 11px; font-size:12px; pointer-events:none; z-index:10; box-shadow:0 4px 12px rgba(0,0,0,.5); }
   footer { color:#484f58; font-size:11px; margin-top:24px; text-align:center; }
   @media(max-width:640px){ body{padding:14px} .card .value{font-size:20px} td,th{padding:8px 8px; font-size:12px} }
 </style>
@@ -36,8 +37,10 @@
 <div class="cards">
   <div class="card"><div class="label">총평가금액 (보유+예수금)</div><div class="value" id="total">-</div></div>
   <div class="card"><div class="label">총원금</div><div class="value" id="principal">-</div></div>
-  <div class="card"><div class="label">총손익</div><div class="value" id="pnl">-</div></div>
-  <div class="card"><div class="label">총수익률</div><div class="value" id="ret">-</div></div>
+  <div class="card"><div class="label">총손익 (실현+평가)</div><div class="value" id="pnl">-</div></div>
+  <div class="card"><div class="label">총수익률 (실현+평가)</div><div class="value" id="ret">-</div></div>
+  <div class="card"><div class="label">보유포트 손익 (평가)</div><div class="value" id="hpnl">-</div></div>
+  <div class="card"><div class="label">보유포트 수익률 (평가)</div><div class="value" id="hret">-</div></div>
 </div>
 
 <table id="tbl">
@@ -48,7 +51,7 @@
 
 <div class="chart">
   <h2>📈 총평가금액 추이</h2>
-  <svg id="spark" width="100%" height="160" viewBox="0 0 800 160" preserveAspectRatio="none"></svg>
+  <svg id="spark" width="100%" height="220"></svg>
   <div id="spark-labels" style="display:flex;justify-content:space-between;color:#8b949e;font-size:11px;margin-top:4px"></div>
 </div>
 
@@ -69,6 +72,12 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
   pn.textContent = '₩' + sign(pnl); pn.className = 'value ' + cls(pnl);
   const rt = document.getElementById('ret');
   rt.textContent = pct(d.total_ret); rt.className = 'value ' + cls(d.total_ret);
+  const hp = d.holdings.reduce((s,h)=>s+h.pnl, 0);
+  const hb = d.holdings.reduce((s,h)=>s+(h.eval-h.pnl), 0);
+  const hpe = document.getElementById('hpnl');
+  hpe.textContent = '₩' + sign(hp); hpe.className = 'value ' + cls(hp);
+  const hre = document.getElementById('hret');
+  hre.textContent = pct(hb ? hp/hb : 0); hre.className = 'value ' + cls(hp);
 
   const tb = document.querySelector('#tbl tbody');
   d.holdings.forEach(h=>{
@@ -138,21 +147,48 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
     <table><thead><tr><th>순위</th><th>이름</th><th>종목수</th><th>종목명</th><th>누적손익</th></tr></thead><tbody>${refRows}</tbody></table>`;
   document.body.appendChild(rb);
 
-  // sparkline
+  // 총평가금액 추이 차트 (세로축 금액 / 가로축 날짜 / 포인트 툴팁)
   const hist = d.history;
-  if (hist.length > 1) {
-    const W=800,H=160,P=8;
+  const svg = document.getElementById('spark');
+  if (hist.length) {
+    const cw = svg.clientWidth || 800, H = 220, ML = 58, MR = 14, MT = 14, MB = 28;
     const vals = hist.map(h=>h.total);
-    const min = Math.min(...vals), max = Math.max(...vals);
-    const pad = (max-min)*0.1 || 1;
-    const x = i => P + i*(W-2*P)/(hist.length-1);
-    const y = v => H-P - (v-min+pad)/(max-min+2*pad)*(H-2*P);
-    const pts = vals.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
-    document.getElementById('spark').innerHTML =
+    let min = Math.min(...vals), max = Math.max(...vals);
+    if (max - min < 5000) max = min + 5000;
+    const rng = max - min; min -= rng*0.2; max += rng*0.2;
+    const xs = i => ML + i*(cw-ML-MR)/Math.max(hist.length-1,1);
+    const ys = v => MT + (1-(v-min)/(max-min))*(H-MT-MB);
+    let g = '';
+    for (let k=0;k<=4;k++){
+      const v = min + k*(max-min)/4, yy = ys(v);
+      g += `<line x1="${ML}" x2="${cw-MR}" y1="${yy}" y2="${yy}" stroke="#21262d" stroke-dasharray="4 4"/>`+
+           `<text x="${ML-6}" y="${yy+4}" text-anchor="end" fill="#8b949e" font-size="11">${Math.round(v/10000).toLocaleString()}만</text>`;
+    }
+    const nLab = Math.min(hist.length, 6);
+    for (let k=0;k<nLab;k++){
+      const i = Math.round(k*(hist.length-1)/Math.max(nLab-1,1));
+      g += `<text x="${xs(i)}" y="${H-8}" text-anchor="middle" fill="#8b949e" font-size="11">${hist[i].date.slice(5)}</text>`;
+    }
+    const pts = vals.map((v,i)=>`${xs(i)},${ys(v)}`).join(' ');
+    svg.setAttribute('viewBox', `0 0 ${cw} ${H}`);
+    const last = hist[hist.length-1];
+    svg.innerHTML = g +
       `<polyline points="${pts}" fill="none" stroke="#58a6ff" stroke-width="2.5"/>` +
-      vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${v>=vals[Math.max(i-1,0)]?'#3fb950':'#f85149'}"/>`).join('');
+      vals.map((v,i)=>`<circle data-i="${i}" cx="${xs(i)}" cy="${ys(v)}" r="5.5" fill="${i&&v<vals[i-1]?'#f85149':'#3fb950'}" style="cursor:pointer"/>`).join('');
+    let tip = document.getElementById('tip');
+    if (!tip) { tip = document.createElement('div'); tip.id = 'tip'; document.body.appendChild(tip); }
+    svg.querySelectorAll('circle').forEach(c=>{
+      const i = +c.dataset.i;
+      c.addEventListener('mousemove', e=>{
+        tip.style.display = 'block';
+        tip.innerHTML = `<b>${hist[i].date}</b> · ₩${fmt(hist[i].total)}<br><span class="${cls(hist[i].ret)}">${pct(hist[i].ret)}</span>${hist[i].live?' · 실시간':''}`;
+        tip.style.left = Math.min(e.clientX+14, innerWidth-150)+'px';
+        tip.style.top = Math.max(e.clientY-52, 8)+'px';
+      });
+      c.addEventListener('mouseleave', ()=> tip.style.display='none');
+    });
     document.getElementById('spark-labels').innerHTML =
-      `<span>${hist[0].date}</span><span>${hist[hist.length-1].date}</span>`;
+      `<span>${hist[0].date}</span><span>${last.date}${last.live?' (실시간)':''}</span>`;
   }
 }).catch(e=>{ document.querySelector('.sub').textContent = '데이터 로드 실패: ' + e; });
 </script>
