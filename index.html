@@ -117,7 +117,8 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
   hre.textContent = pct(hb ? hp/hb : 0); hre.className = 'value ' + cls(hp);
 
   const tb = document.querySelector('#tbl tbody');
-  d.holdings.forEach(h=>{
+  const byWeight = d.holdings.slice().sort((a,b)=> b.eval - a.eval);
+  byWeight.forEach(h=>{
     const tr = document.createElement('tr');
     const px = h.currency==='USD' ? '$'+h.price.toLocaleString('en-US') : '₩'+fmt(h.price);
     tr.innerHTML = `<td>${h.name}<span style="color:#8b949e;font-weight:400;font-size:12px"> (${h.code})</span></td>
@@ -136,7 +137,7 @@ fetch('data.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
   const pxStr = h => h.currency==='USD' ? '$'+h.price.toLocaleString('en-US') : '₩'+fmt(h.price);
   const cm = document.createElement('div');
   cm.className = 'cards-m';
-  cm.innerHTML = d.holdings.map(h=>`
+  cm.innerHTML = byWeight.map(h=>`
     <div class="hcard">
       <div class="top"><div class="nm">${h.name} <small>(${h.code}) · ${h.qty}주</small></div><div class="refb">${h.ref||'-'}</div></div>
       <div class="stats">
