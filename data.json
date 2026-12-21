@@ -1,65 +1,65 @@
 {
-  "updated": "2026-12-21 15:30",
-  "fx": 1332.98,
+  "updated": "2026-12-22 08:00",
+  "fx": 1332.31,
   "principal": 1034698,
   "cash": 75789,
-  "total_eval": 924136,
-  "total_ret": -0.1069,
+  "total_eval": 919204,
+  "total_ret": -0.1116,
   "holdings": [
     {
       "name": "다우",
       "code": "DOW",
       "qty": 2,
-      "price": 25.58,
+      "price": 26.11,
       "currency": "USD",
       "ref": "이성걸",
-      "eval": 68195.4,
-      "ret": -0.0391,
-      "pnl": -2778.6
+      "eval": 69573.5,
+      "ret": -0.0197,
+      "pnl": -1400.5
     },
     {
       "name": "캐리어",
       "code": "CARR",
       "qty": 1,
-      "price": 49.01,
+      "price": 49.0,
       "currency": "USD",
       "ref": "이성걸",
-      "eval": 65329.5,
-      "ret": -0.3763,
-      "pnl": -39418.5
+      "eval": 65283.4,
+      "ret": -0.3768,
+      "pnl": -39464.6
     },
     {
       "name": "듀오링고",
       "code": "DUOL",
       "qty": 1,
-      "price": 176.01,
+      "price": 177.96,
       "currency": "USD",
       "ref": "김기탁",
-      "eval": 234618.3,
-      "ret": 0.0489,
-      "pnl": 10940.3
+      "eval": 237098.7,
+      "ret": 0.06,
+      "pnl": 13420.7
     },
     {
       "name": "아이온큐",
       "code": "IONQ",
       "qty": 6,
-      "price": 37.1603,
+      "price": 36.06,
       "currency": "USD",
       "ref": "김택현",
-      "eval": 297204.3,
-      "ret": 0.2732,
-      "pnl": 63768.3
+      "eval": 288259.6,
+      "ret": 0.2349,
+      "pnl": 54823.6
     },
     {
       "name": "한화",
       "code": "000880.KS",
       "qty": 2,
-      "price": 91500,
+      "price": 91600,
       "currency": "KRW",
       "ref": "나영용",
-      "eval": 183000,
-      "ret": 0.0077,
-      "pnl": 1400
+      "eval": 183200,
+      "ret": 0.0088,
+      "pnl": 1600
     }
   ],
   "closed": {
@@ -241,6 +241,12 @@
       "date": "2026-12-21",
       "total": 924136,
       "ret": -0.1069
+    },
+    {
+      "date": "2026-12-22",
+      "total": 919204,
+      "ret": -0.1116,
+      "live": true
     }
   ]
 }
